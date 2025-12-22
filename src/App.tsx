@@ -262,18 +262,22 @@ const AppContent = () => {
     );
 }
 
+import { ErrorBoundary } from './components/UI/ErrorBoundary';
+
 function App() {
     return (
-        <AuthProvider>
-            <SheetsProvider>
-                <Toaster position="bottom-center" toastOptions={{
-                    className: 'bg-white text-gray-900 shadow-xl border border-gray-100 font-medium',
-                    duration: 3000,
-                    style: { borderRadius: '12px' }
-                }} />
-                <AppContent />
-            </SheetsProvider>
-        </AuthProvider>
+        <ErrorBoundary>
+            <AuthProvider>
+                <SheetsProvider>
+                    <Toaster position="bottom-center" toastOptions={{
+                        className: 'bg-white text-gray-900 shadow-xl border border-gray-100 font-medium',
+                        duration: 3000,
+                        style: { borderRadius: '12px' }
+                    }} />
+                    <AppContent />
+                </SheetsProvider>
+            </AuthProvider>
+        </ErrorBoundary>
     );
 }
 
