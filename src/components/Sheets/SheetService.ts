@@ -21,7 +21,18 @@ export const fetchSheetTabs = async (accessToken: string, spreadsheetId: string)
     return await response.json();
 };
 
-export const appendRow = async (accessToken: string, spreadsheetId: string, sheetName: string, values: string[]) => {
+export interface SheetRowData {
+    scannedCode: string;
+    senderName: string;
+    senderPhone: string;
+    senderAddress: string;
+    receiverName: string;
+    receiverPhone: string;
+    receiverAddress: string;
+    status: string;
+}
+
+export const appendRow = async (accessToken: string, spreadsheetId: string, sheetName: string, data: SheetRowData) => {
     // Range is simply the sheet name, which implies "append after last row"
     const encodedSheetName = sheetName.includes(' ') ? `'${sheetName}'` : sheetName;
     const range = `${encodedSheetName}!A1`; // A1 is just a starting point, append endpoint handles placement
@@ -31,8 +42,19 @@ export const appendRow = async (accessToken: string, spreadsheetId: string, shee
     const date = now.toLocaleDateString();
     const time = now.toLocaleTimeString();
 
-    // Final values: [Date, Time, Scanned Data]
-    const finalValues = [date, time, ...values];
+    // Final values: [Date, Time, Scanned Data, Sender Name, Sender Phone, Sender Address, Receiver Name, Receiver Phone, Receiver Address, Status]
+    const finalValues = [
+        date,
+        time,
+        data.scannedCode,
+        data.senderName,
+        data.senderPhone,
+        data.senderAddress,
+        data.receiverName,
+        data.receiverPhone,
+        data.receiverAddress,
+        data.status
+    ];
 
     const body = {
         values: [finalValues],

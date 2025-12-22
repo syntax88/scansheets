@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { QRScanner } from './QRScanner';
+import { ScanResultForm } from './ScanResultForm';
 import { useSheets } from '../Sheets/SheetsProvider';
 import { useAuth } from '../Auth/AuthProvider';
 import { appendRow } from '../Sheets/SheetService';
@@ -13,38 +14,49 @@ export const ScanManager = () => {
     const [processing, setProcessing] = useState(false);
     const [lastScan, setLastScan] = useState<{ text: string; time: Date } | null>(null);
 
-    const handleScan = async (text: string) => {
-        // Prevent duplicate scans within short timeframe or if processing
-        if (processing) return;
-        if (lastScan && lastScan.text === text && (new Date().getTime() - lastScan.time.getTime() < 3000)) {
-            return; // Debounce same code for 3 sec
-        }
+    const [scannedCode, setScannedCode] = useState<string | null>(null);
+
+    const handleScan = (text: string) => {
+        // Debounce: If same code is scanned within 3 seconds, ignore it? 
+        // Or if we open a form, we implicitly ignore subsequent scans until form closes.
+        if (scannedCode) return; // Already have a code pending
+
+        setIsScanning(false);
+        setScannedCode(text);
+        setLastScan({ text, time: new Date() });
+    };
+
+    const handleFormSubmit = async (formData: any) => {
+        if (!user || !selectedSpreadsheet || !selectedSheetName || !scannedCode) return;
 
         setProcessing(true);
-        // Pause scanning visually or just handle logic? 
-        // Let's stop scanning to give feedback
-        setIsScanning(false);
-        setLastScan({ text, time: new Date() });
-
         const notifyPromise = appendRow(
-            user!.access_token,
-            selectedSpreadsheet!.id,
-            selectedSheetName!,
-            [text] // appending just the text for now
+            user.access_token,
+            selectedSpreadsheet.id,
+            selectedSheetName,
+            {
+                scannedCode,
+                ...formData
+            }
         );
 
         toast.promise(notifyPromise, {
-            loading: 'Recording to Sheet...',
-            success: 'Saved successfully!',
+            loading: 'Saving to Sheet...',
+            success: 'Successfully saved!',
             error: 'Failed to save',
         }).then(() => {
-            // Optional: restart scanning automatically?
-            // setIsScanning(true); 
+            setScannedCode(null); // Reset to allow next scan
+            setIsScanning(true);  // Auto-restart scanner? Or let user click start? Let's auto-restart for efficiency.
         }).catch((err: any) => {
             console.error(err);
         }).finally(() => {
             setProcessing(false);
         });
+    };
+
+    const handleFormCancel = () => {
+        setScannedCode(null);
+        setIsScanning(true); // Go back to scanner
     };
 
     if (!user || !selectedSpreadsheet || !selectedSheetName) {
@@ -58,12 +70,21 @@ export const ScanManager = () => {
 
     return (
         <div className="space-y-6">
-            <QRScanner
-                isScanning={isScanning}
-                onStartScan={() => setIsScanning(true)}
-                onStopScan={() => setIsScanning(false)}
-                onScanSuccess={handleScan}
-            />
+            {!scannedCode ? (
+                <QRScanner
+                    isScanning={isScanning}
+                    onStartScan={() => setIsScanning(true)}
+                    onStopScan={() => setIsScanning(false)}
+                    onScanSuccess={handleScan}
+                />
+            ) : (
+                <ScanResultForm
+                    scannedCode={scannedCode}
+                    onSubmit={handleFormSubmit}
+                    onCancel={handleFormCancel}
+                    isSubmitting={processing}
+                />
+            )}
 
             {/* Last Scan Result Display */}
             {lastScan && (
