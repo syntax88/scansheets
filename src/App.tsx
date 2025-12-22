@@ -85,7 +85,7 @@ const LandingHero = ({ onGetStarted, onAdminLogin }: { onGetStarted: () => void,
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                     </span>
-                    Professional Edition
+                    Professional Editions
                 </div>
 
                 <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-gray-900 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
