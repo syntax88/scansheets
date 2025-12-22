@@ -70,14 +70,17 @@ export const ScanManager = () => {
 
     return (
         <div className="space-y-6">
-            {!scannedCode ? (
+            {/* Keep scanner mounted but hidden to prevent unmount cleanup crashes */}
+            <div className={scannedCode ? "hidden" : "block"}>
                 <QRScanner
                     isScanning={isScanning}
                     onStartScan={() => setIsScanning(true)}
                     onStopScan={() => setIsScanning(false)}
                     onScanSuccess={handleScan}
                 />
-            ) : (
+            </div>
+
+            {scannedCode && (
                 <ScanResultForm
                     scannedCode={scannedCode}
                     onSubmit={handleFormSubmit}
